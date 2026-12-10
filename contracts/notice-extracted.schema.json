@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://obavestime.local/contracts/notice-extracted.schema.json",
+  "title": "NoticeExtracted",
+  "description": "Structured outage notice produced by the Extractor from one raw document. One raw document may produce several notices (e.g. one per EDS table row or per announced day).",
+  "allOf": [{ "$ref": "envelope.schema.json" }],
+  "type": "object",
+  "required": ["source_id", "external_id", "raw_document_id", "change_kind", "service_type", "provider", "city", "locations", "status", "source_url", "fetched_at", "extractor"],
+  "properties": {
+    "source_id": { "type": "string" },
+    "external_id": { "type": "string", "description": "Stable notice key; same key on later messages = revision of the same outage" },
+    "raw_document_id": { "type": "integer" },
+    "change_kind": { "enum": ["new", "changed", "removed"] },
+    "service_type": { "enum": ["water", "power", "heating", "other"] },
+    "event_kind": { "enum": ["planned", "unplanned", "unknown"], "default": "unknown" },
+    "provider": { "type": "string", "examples": ["JKP Naissus", "Elektrodistribucija Srbije", "JKP Gradska toplana Nis"] },
+    "city": { "type": "string", "examples": ["Nis"] },
+    "title": { "type": ["string", "null"] },
+    "reason": { "type": ["string", "null"] },
+    "start_time": { "type": ["string", "null"], "format": "date-time", "description": "Local time with offset (Europe/Belgrade)" },
+    "end_time": { "type": ["string", "null"], "format": "date-time" },
+    "locations": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/locationMention" }
+    },
+    "status": { "enum": ["confirmed", "partial", "unverified"] },
+    "confidence": {
+      "type": "object",
+      "description": "Per-field confidence 0..1",
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "source_url": { "type": "string", "format": "uri" },
+    "published_at": { "type": ["string", "null"], "format": "date-time" },
+    "fetched_at": { "type": "string", "format": "date-time" },
+    "extractor": {
+      "type": "object",
+      "required": ["version", "methods"],
+      "properties": {
+        "version": { "type": "string" },
+        "methods": { "type": "array", "items": { "enum": ["parser", "rules", "nlp", "llm"] } },
+        "llm_model": { "type": ["string", "null"] },
+        "prompt_version": { "type": ["string", "null"] }
+      }
+    },
+    "raw_text_excerpt": { "type": ["string", "null"], "maxLength": 2000 }
+  },
+  "definitions": {
+    "locationMention": {
+      "type": "object",
+      "required": ["kind", "text"],
+      "properties": {
+        "kind": { "enum": ["street", "settlement", "area"] },
+        "text": { "type": "string", "description": "Mention as extracted (lemmatized if possible)" },
+        "settlement": { "type": ["string", "null"] },
+        "numbers": { "$ref": "#/definitions/numberSpec" }
+      }
+    },
+    "numberSpec": {
+      "type": "object",
+      "required": ["mode"],
+      "properties": {
+        "mode": { "enum": ["all", "range", "even", "odd", "list"] },
+        "from": { "type": ["integer", "null"] },
+        "to": { "type": ["integer", "null"] },
+        "list": { "type": "array", "items": { "type": "string" }, "description": "e.g. [\"12\", \"14a\", \"bb\"]" }
+      }
+    }
+  }
+}

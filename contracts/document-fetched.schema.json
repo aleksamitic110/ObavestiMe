@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://obavestime.local/contracts/document-fetched.schema.json",
+  "title": "DocumentFetched",
+  "description": "Watcher stored a new or changed raw document (or detected a removed item).",
+  "allOf": [{ "$ref": "envelope.schema.json" }],
+  "type": "object",
+  "required": ["source_id", "raw_document_id", "external_id", "change_kind", "url", "content_hash", "fetched_at"],
+  "properties": {
+    "source_id": { "type": "string", "description": "Source key from sources/*.yml, e.g. nis-naissus-water" },
+    "raw_document_id": { "type": "integer", "description": "ingestion.raw_documents.id; for removed items it references the last stored version" },
+    "external_id": { "type": "string", "description": "Stable item key within the source (URL or table-row key)" },
+    "change_kind": { "enum": ["new", "changed", "removed"] },
+    "url": { "type": "string", "format": "uri" },
+    "content_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "content_type": { "enum": ["html", "text", "pdf", "json", "xml"] },
+    "fetched_at": { "type": "string", "format": "date-time" }
+  }
+}

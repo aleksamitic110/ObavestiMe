@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://obavestime.local/contracts/source-health.schema.json",
+  "title": "SourceHealth",
+  "description": "Result of one Watcher run for a source.",
+  "allOf": [{ "$ref": "envelope.schema.json" }],
+  "type": "object",
+  "required": ["source_id", "run_started_at", "outcome"],
+  "properties": {
+    "source_id": { "type": "string" },
+    "run_started_at": { "type": "string", "format": "date-time" },
+    "outcome": { "enum": ["not_modified", "unchanged", "changed", "error"] },
+    "strategy_used": { "enum": ["feed", "conditional_get", "fingerprint", "item_diff"] },
+    "items_seen": { "type": "integer", "minimum": 0 },
+    "items_new": { "type": "integer", "minimum": 0 },
+    "items_changed": { "type": "integer", "minimum": 0 },
+    "items_removed": { "type": "integer", "minimum": 0 },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "error": { "type": ["string", "null"] },
+    "next_run_at": { "type": ["string", "null"], "format": "date-time" }
+  }
+}

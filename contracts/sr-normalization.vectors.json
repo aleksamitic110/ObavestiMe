@@ -1,0 +1,15 @@
+{
+  "description": "Shared test vectors for Serbian text normalization. Python extract/normalize.py and SQL core.normalize_sr() MUST both map input -> expected. Rules: Cyrillic->Latin (Ђ/ђ->dj, Љ->lj, Њ->nj, Џ->dz), strip diacritics (č,ć->c; š->s; ž->z; đ->dj), lowercase, non-alphanumerics -> single space, trim.",
+  "vectors": [
+    { "input": "Вожда Карађорђа", "expected": "vozda karadjordja" },
+    { "input": "Vožda Karađorđa", "expected": "vozda karadjordja" },
+    { "input": "VOZDA KARADJORDJA", "expected": "vozda karadjordja" },
+    { "input": "Нишка Бања", "expected": "niska banja" },
+    { "input": "Niška Banja", "expected": "niska banja" },
+    { "input": "Булевар Немањића 12-24", "expected": "bulevar nemanjica 12 24" },
+    { "input": "Џорџа Вашингтона", "expected": "dzordza vasingtona" },
+    { "input": "  Ул. Николе  Тесле, бб ", "expected": "ul nikole tesle bb" },
+    { "input": "Čair", "expected": "cair" },
+    { "input": "Ђуке Динић", "expected": "djuke dinic" }
+  ]
+}

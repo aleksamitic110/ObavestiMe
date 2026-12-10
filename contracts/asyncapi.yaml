@@ -1,0 +1,84 @@
+asyncapi: 3.0.0
+info:
+  title: ObavestiMe messaging
+  version: 1.0.0
+  description: |
+    Messages exchanged between the Python ingestion services (watcher, extractor)
+    and the .NET core over RabbitMQ. Payloads are plain JSON validated by the
+    JSON Schemas in this folder.
+defaultContentType: application/json
+servers:
+  local:
+    host: localhost:5672
+    protocol: amqp
+    description: RabbitMQ from docker-compose
+channels:
+  documentFetched:
+    address: document.fetched
+    messages:
+      DocumentFetched:
+        $ref: '#/components/messages/DocumentFetched'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange: { name: obavestime, type: topic, durable: true }
+  noticeExtracted:
+    address: notice.extracted
+    messages:
+      NoticeExtracted:
+        $ref: '#/components/messages/NoticeExtracted'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange: { name: obavestime, type: topic, durable: true }
+  sourceHealth:
+    address: source.health
+    messages:
+      SourceHealth:
+        $ref: '#/components/messages/SourceHealth'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange: { name: obavestime, type: topic, durable: true }
+operations:
+  watcherPublishesDocument:
+    action: send
+    channel: { $ref: '#/channels/documentFetched' }
+    summary: Watcher stored a new/changed raw document or detected a removed item.
+  extractorConsumesDocument:
+    action: receive
+    channel: { $ref: '#/channels/documentFetched' }
+    summary: Extractor queue `extractor.document-fetched` (DLQ `extractor.document-fetched.dlq`).
+  extractorPublishesNotice:
+    action: send
+    channel: { $ref: '#/channels/noticeExtracted' }
+  coreConsumesNotice:
+    action: receive
+    channel: { $ref: '#/channels/noticeExtracted' }
+    summary: Core queue `core.notice-extracted` (DLQ `core.notice-extracted.dlq`).
+  watcherPublishesHealth:
+    action: send
+    channel: { $ref: '#/channels/sourceHealth' }
+  coreConsumesHealth:
+    action: receive
+    channel: { $ref: '#/channels/sourceHealth' }
+components:
+  messages:
+    DocumentFetched:
+      name: DocumentFetched
+      payload:
+        schemaFormat: application/schema+json;version=draft-07
+        schema:
+          $ref: './document-fetched.schema.json'
+    NoticeExtracted:
+      name: NoticeExtracted
+      payload:
+        schemaFormat: application/schema+json;version=draft-07
+        schema:
+          $ref: './notice-extracted.schema.json'
+    SourceHealth:
+      name: SourceHealth
+      payload:
+        schemaFormat: application/schema+json;version=draft-07
+        schema:
+          $ref: './source-health.schema.json'

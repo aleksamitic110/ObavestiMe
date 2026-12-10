@@ -1,0 +1,15 @@
+schema: spec-driven
+
+context: |
+  ObavestiMe: platform that integrates public utility-outage announcements (water, power, heating) in Serbia and alerts citizens by street.
+  Solo developer, ~6-week MVP (deadline ~late January 2027), demo runs in Docker Compose on a laptop.
+  Stack (see docs/adr): .NET 10 core (API, consumers, dispatcher), Python 3.12 ingestion (watcher, extractor), PostgreSQL 17, RabbitMQ, React + Vite SPA.
+  Python and .NET exchange data only via RabbitMQ messages defined in contracts/ (JSON Schema + AsyncAPI); each DB schema has one owner (ingestion=Python, core=.NET).
+  LLM use must stay on free tiers and must never receive user data.
+  Source texts are Serbian in Cyrillic or Latin; all matching goes through the shared normalization in contracts/sr-normalization.vectors.json.
+  Code and identifiers in English; user-facing texts in Serbian.
+
+rules:
+  tasks:
+    - Keep tasks small enough to finish in one sitting (max ~half a day)
+    - Every capability gets at least one automated test task

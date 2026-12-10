@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://obavestime.local/contracts/envelope.schema.json",
+  "title": "Envelope",
+  "description": "Fields present on every ObavestiMe message.",
+  "type": "object",
+  "required": ["message_id", "schema_version", "occurred_at"],
+  "properties": {
+    "message_id": { "type": "string", "format": "uuid" },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" }
+  }
+}

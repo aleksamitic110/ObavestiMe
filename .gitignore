@@ -1,0 +1,26 @@
+# secrets / local config
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# .NET
+bin/
+obj/
+
+# node / web
+node_modules/
+dist/
+
+# editors / OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
